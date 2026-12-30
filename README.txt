@@ -21,3 +21,5 @@ AL MANARA AI SOLUTIONS - WEBSITE
 
 Text is in index.html. Each Arabic text is beside its English text, in data-ar.
 Colours are in theme.js. The 3D models are in scene.js.
+The pictures in img/ are stills of the 3D models, shown until the live 3D starts.
+If you change a 3D model or its text, its stills need to be made again.

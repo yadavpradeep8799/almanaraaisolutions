@@ -237,13 +237,13 @@ const VIEW = {
   }
 };
 
-window.show3d = function (canvas, views) {
-  const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.42; R.setScissorTest(true);
+window.show3d = function (canvas, views, ready) {
+  const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true }); R.setClearColor(0, 0); R.autoClear = false; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.42; R.setScissorTest(true);
   const tent = new T.Scene(), panel = (c, i, w, h, p) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); tent.add(m); };
   tent.background = new T.Color(0x66655f); panel(0xffffff, 9, 6, 3, [0, 7, 2]); panel(0xffffff, 5, 2, 7, [-7, 2, 3]); panel(0xffe6c4, 5, 2, 7, [7, 1, -3]); panel(0xffffff, 3, 7, .7, [2, 2, 8]); panel(0x1c1b19, 1, 16, 16, [0, -7, 0]);
   const env = new T.PMREMGenerator(R).fromScene(tent, .03).texture, api = {}, cam = new T.PerspectiveCamera(26, 1, .5, 120), TAN = Math.tan(13 * Math.PI / 180);
   const list = views.map(el => ({ el, k: el.dataset.v, dark: el.dataset.dark !== undefined, rot: 0, vel: 0, st: null }));
-  const make = q => { const S = new T.Scene(), g = new T.Group(); S.environment = env; S.add(g); const l = new T.DirectionalLight(0xffffff, 2.300); l.position.set(-3, 15, 5.5); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.normalBias = .03; l.shadow.radius = 6; Object.assign(l.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, far: 50 }); const rim = new T.DirectionalLight(0xfff0dc, 1.8); rim.position.set(7, 4, -7); const f = new T.Mesh(new T.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new T.ShadowMaterial({ color: THEME.dark, opacity: q.dark ? .42 : .17 })); f.receiveShadow = true; shades.push(f.material); S.add(l, rim, f); q.st = { S, g, up: VIEW[q.k](g, api) }; };
+  const make = q => { const S = new T.Scene(), g = new T.Group(); S.environment = env; S.add(g); const l = new T.DirectionalLight(0xffffff, 2.300); l.position.set(-3, 15, 5.5); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.normalBias = .03; l.shadow.radius = 6; Object.assign(l.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, far: 50 }); const rim = new T.DirectionalLight(0xfff0dc, 1.8); rim.position.set(7, 4, -7); const f = new T.Mesh(new T.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new T.ShadowMaterial({ color: THEME.dark, opacity: q.dark ? .42 : .17 })); f.receiveShadow = true; shades.push(f.material); S.add(l, rim, f); q.st = { S, g, up: VIEW[q.k](g, api) }; ready?.(q.k, api); };
   let W = 0, H = 0, pr = 1, px = 0, py = 0, ex = 0, ey = 0, slow = 0, time = 0, cap = innerWidth < 700 ? 1.6 : 1.75;
   const size = () => { pr = Math.min(devicePixelRatio || 1, cap); R.setPixelRatio(pr); R.setSize(W, H, false); };
   list.forEach(q => { let x = null; q.el.onpointerdown = e => { x = e.clientX; q.el.setPointerCapture(e.pointerId); }; q.el.onpointermove = e => { if (x !== null) { q.vel = (e.clientX - x) * .006; q.rot += q.vel; x = e.clientX; } }; q.el.onpointerup = q.el.onpointercancel = () => { x = null; }; });
@@ -261,7 +261,7 @@ window.show3d = function (canvas, views) {
         const a = r.width / r.height, d = Math.max(3.45 / TAN, 4.55 / TAN / a) * (innerWidth > 900 ? 1.32 : 1.06), s = clamp((r.top + r.height / 2 - H / 2) / H, -1, 1); q.vel *= .92; if (!still) q.rot += q.vel * .3 - q.rot * .012;
         q.st.g.rotation.y = q.rot + (still ? 0 : ex * .1 + s * .35); q.st.up(time, dt, still);
         cam.aspect = a; cam.position.set(0, 3 + d * (.13 + (still ? 0 : s * .06 - ey * .02)), d); cam.lookAt(0, 2.85, 0); cam.near = Math.max(.5, d - 12); cam.far = d + 40; cam.updateProjectionMatrix();
-        const y = H - r.bottom; R.setViewport(r.left, y, r.width, r.height); R.setScissor(r.left, y, r.width, r.height); R.render(q.st.S, cam);
+        const y = H - r.bottom; R.setViewport(r.left, y, r.width, r.height); R.setScissor(r.left, y, r.width, r.height); R.render(q.st.S, cam); if (!q.live) { q.live = true; q.el.classList.add('live'); }
       }
     }
   };
