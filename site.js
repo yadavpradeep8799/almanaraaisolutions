@@ -14,6 +14,7 @@ function language() {
 const link = m => `https://wa.me/${wa}?text=${encodeURIComponent(m)}`;
 const motion = () => { $('#motion').textContent = still ? l('Play 3D motion', 'تشغيل الحركة') : l('Pause 3D motion', 'إيقاف الحركة'); };
 if (C.email) { const m = $('[data-mail]'); m.hidden = false; m.href = 'mailto:' + C.email; m.textContent = C.email; }
+if (wa) $('[data-tel]').textContent = '+' + wa.replace(/^968(\d{4})(\d{4})$/, '968 $1 $2');
 $$('[data-u]').forEach(a => { const u = C[a.dataset.u]; if (u) { a.href = u; a.hidden = false; } });
 
 /* 3D. Each model starts as a still picture (img/). The live 3D loads on the first touch, scroll, key or mouse move.
